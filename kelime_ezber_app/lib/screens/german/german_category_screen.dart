@@ -1,7 +1,6 @@
-// lib/screens/german/german_category_screen.dart
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:google_fonts/google_fonts.dart';
+
 import '../../providers/game_provider.dart';
 import 'german_deck_screen.dart';
 
@@ -10,129 +9,116 @@ class GermanCategoryScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final provider = Provider.of<GameProvider>(context);
+    final provider = context.watch<GameProvider>();
+    final colors = Theme.of(context).colorScheme;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF3F4F6), // Açık gri modern zemin
-      appBar: AppBar(
-        title: Text(
-          "Kategoriler",
-          style: GoogleFonts.poppins(
-            color: Colors.black87,
-            fontWeight: FontWeight.w600,
-          ),
+      appBar: AppBar(title: const Text('Almanca kategorileri')),
+      body: GridView.builder(
+        padding: const EdgeInsets.all(16),
+        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+          maxCrossAxisExtent: 240,
+          crossAxisSpacing: 14,
+          mainAxisSpacing: 14,
+          childAspectRatio: 1.12,
         ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        iconTheme: const IconThemeData(color: Colors.black87),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: GridView.builder(
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2, // Yan yana 2 kutu
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-            childAspectRatio: 1.1,
-          ),
-          itemCount: provider.germanCategories.length,
-          itemBuilder: (context, index) {
-            final categoryName = provider.germanCategories[index];
-            return _buildCategoryCard(context, categoryName);
-          },
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _showAddCategoryDialog(context, provider),
-        label: const Text("Kategori Ekle"),
-        icon: const Icon(Icons.add),
-        backgroundColor: Colors.black87,
-      ),
-    );
-  }
-
-  // Kategori Kartı Tasarımı
-  Widget _buildCategoryCard(BuildContext context, String name) {
-    return GestureDetector(
-      onTap: () {
-        // Tıklanınca o kategorinin içine gir
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => GermanDeckScreen(categoryName: name),
-          ),
-        );
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.folder_open_rounded,
-              size: 40,
-              color: Colors.blueGrey[700],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              name,
-              style: GoogleFonts.poppins(
-                fontSize: 16,
-                fontWeight: FontWeight.w500,
-                color: Colors.black87,
+        itemCount: provider.germanCategories.length,
+        itemBuilder: (context, index) {
+          final name = provider.germanCategories[index];
+          return Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => GermanDeckScreen(categoryName: name),
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    CircleAvatar(
+                      backgroundColor: colors.primaryContainer,
+                      child: Icon(
+                        Icons.folder_open_rounded,
+                        color: colors.onPrimaryContainer,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      name,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ],
-        ),
+          );
+        },
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => _addCategory(context, provider),
+        icon: const Icon(Icons.create_new_folder_outlined),
+        label: const Text('Kategori ekle'),
       ),
     );
   }
 
-  // Yeni Kategori Ekleme Penceresi
-  void _showAddCategoryDialog(BuildContext context, GameProvider provider) {
+  Future<void> _addCategory(BuildContext context, GameProvider provider) async {
     final controller = TextEditingController();
-    showDialog(
+    final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text("Yeni Kategori"),
+        title: const Text('Yeni kategori'),
         content: TextField(
           controller: controller,
+          autofocus: true,
+          textCapitalization: TextCapitalization.sentences,
           decoration: const InputDecoration(
-            hintText: "Örn: Fiiller, Eşyalar...",
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.all(Radius.circular(12)),
-            ),
+            labelText: 'Kategori adı',
+            hintText: 'Örn. Günlük yaşam',
           ),
+          onSubmitted: (value) => Navigator.pop(context, value),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text("İptal"),
+            child: const Text('İptal'),
           ),
-          ElevatedButton(
-            onPressed: () {
-              if (controller.text.isNotEmpty) {
-                provider.addCategory(controller.text);
-                Navigator.pop(context);
-              }
-            },
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.black87),
-            child: const Text("Ekle", style: TextStyle(color: Colors.white)),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, controller.text),
+            child: const Text('Ekle'),
           ),
         ],
       ),
     );
+    controller.dispose();
+    final value = name?.trim() ?? '';
+    if (value.isEmpty || !context.mounted) return;
+
+    if (provider.germanCategories.any(
+      (category) => category.toLowerCase() == value.toLowerCase(),
+    )) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Bu kategori zaten var.')));
+      return;
+    }
+    try {
+      await provider.addCategory(value);
+    } catch (error) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Kategori eklenemedi: $error')));
+      }
+    }
   }
 }

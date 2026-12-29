@@ -19,6 +19,7 @@ dependencies:
   syncfusion_flutter_pdf: ^24.1.41 # PDF okumak için
   archive: ^3.3.7                  # Word (.docx) dosyasını açmak için
   xml: ^6.3.0
+  flutter_tts: ^4.2.5
 
 dev_dependencies:
   flutter_test:
@@ -29,10 +30,23 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/icon/logocuk.avif
+    - assets/icon/logocuk.png
 
-# --- İKON AYARLARI ---
 flutter_launcher_icons:
-  android: "launcher_icon"
+  android: true
   ios: true
-  image_path: "assets/icon/icon.png"
+  image_path: "assets/icon/logocuk.png"
+  image_path_ios: "assets/icon/logocuk_ios.png"
   min_sdk_android: 21
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: "assets/icon/logocuk.png"
+    background_color: "#F7F7FC"
+    theme_color: "#5B5BD6"
+  windows:
+    generate: true
+    image_path: "assets/icon/logocuk.png"
+    icon_size: 48
